@@ -1,0 +1,105 @@
+:root{
+  --bg:#fff7f3; --sidebar:#fdeee6; --card:#ffffff;
+  --ink:#2b170d; --brown:#5d3a24; --peach:#fde4d6; --peach-2:#fff0e8;
+  --muted:#8a6f60; --line:#f3dfd3;
+  --green:#0f9d63; --green-bg:#e3f6ec;
+  --red:#c62828; --red-bg:#fde7e7;
+  --amber:#b7791f; --amber-bg:#fdf0d5;
+  --radius:16px; --sidebar-w:250px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ===== Kerangka ===== */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);padding:20px 16px;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;z-index:30;transition:transform .25s}
+.main{margin-left:var(--sidebar-w);min-height:100vh}
+.content{padding:24px 28px 40px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(43,23,13,.4);z-index:20}
+
+/* ===== Sidebar ===== */
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 8px;font-weight:800;font-size:18px}
+.brand-logo{width:38px;height:38px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:19px}
+.nav-label{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:22px 12px 8px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--ink);font-weight:500;margin-bottom:4px}
+.nav-item i{font-size:17px}
+.nav-item:hover{background:#fbdfd0}
+.nav-item.active{background:var(--ink);color:#fff}
+.nav-bottom{margin-top:auto;padding-top:20px}
+.logout-btn{width:100%;display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;background:transparent;color:var(--red);font-weight:600;font-size:14px;cursor:pointer;border-radius:12px}
+.logout-btn:hover{background:#fbdfd0}
+
+/* ===== Topbar ===== */
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 28px;background:rgba(255,247,243,.92);backdrop-filter:blur(8px)}
+.menu-toggle{display:none;width:40px;height:40px;border:0;border-radius:10px;background:var(--peach);font-size:22px;cursor:pointer;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--peach);font-size:12px;font-weight:700;letter-spacing:.03em}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.pill-plain{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.role-badge{background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+.user{display:flex;align-items:center;gap:10px;text-align:right}
+.user strong{display:block;font-size:13px;line-height:1.2}
+.user small{color:var(--muted);font-size:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--brown);color:#fff;display:grid;place-items:center;font-weight:700}
+
+/* ===== Komponen umum ===== */
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--brown);text-transform:uppercase}
+.page-head h1{font-size:28px;line-height:1.2;margin:4px 0}
+.sub{color:var(--muted);max-width:620px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 2px 10px rgba(93,58,36,.06)}
+.card-title{font-size:16px;font-weight:700;margin-bottom:14px}
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:1.6fr 1fr}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.stat-value{font-size:30px;font-weight:800;line-height:1.2;margin:6px 0 2px}
+.stat-note{font-size:12px;color:var(--muted)}
+.card-dark{background:var(--ink);color:#fff}
+.card-dark .stat-label,.card-dark .stat-note{color:#e8cdbd}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:0;font-weight:600;font-size:14px;cursor:pointer}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:var(--brown)}
+.btn-soft{background:var(--peach);color:var(--ink)}
+.btn-soft:hover{background:#fbd5c0}
+.btn-danger{background:var(--red-bg);color:var(--red)}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--peach-2);text-align:left;font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;padding:12px 14px}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.text-right{text-align:right}
+.mono{font-family:Consolas,'Courier New',monospace;font-size:12px;font-weight:700}
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;margin-bottom:6px}
+.form-control{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--peach-2);font-size:14px;font-family:inherit}
+.form-control:focus{outline:none;border-color:var(--brown);box-shadow:0 0 0 3px rgba(93,58,36,.12)}
+.field-error{color:var(--red);font-size:12px;margin-top:4px}
+
+.alert{padding:12px 16px;border-radius:12px;margin-bottom:16px;font-weight:500}
+.alert-success{background:var(--green-bg);color:var(--green)}
+.alert-error{background:var(--red-bg);color:var(--red)}
+
+/* ===== Responsif ===== */
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .overlay.show{display:block}
+  .main{margin-left:0}
+  .menu-toggle{display:inline-flex}
+  .content{padding:16px}
+  .topbar{padding:12px 16px}
+  .hide-sm{display:none}
+}
+@media(max-width:560px){.grid-4{grid-template-columns:1fr}.page-head h1{font-size:22px}}

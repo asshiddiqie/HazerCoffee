@@ -20,7 +20,8 @@
 </head>
 <body>
 @php
-    $rp = fn ($n) => number_format($n, 0, ',', '.');
+    $rp   = fn ($n) => number_format($n, 0, ',', '.');
+    $qris = $penjualan->metode_bayar === 'qris';
 @endphp
 
     {{-- Identitas toko --}}
@@ -37,6 +38,10 @@
         <tr><td style="width:30%">No. Struk</td><td>: {{ $penjualan->kode_jual }}</td></tr>
         <tr><td>Tanggal</td><td>: {{ $penjualan->tgl_jual->format('d/m/Y H:i') }}</td></tr>
         <tr><td>Kasir</td><td>: {{ $penjualan->kasir->nama_kasir ?? '-' }}</td></tr>
+        <tr><td>Metode</td><td>: {{ $qris ? 'QRIS' : 'Tunai' }}</td></tr>
+        @if ($qris && $penjualan->ref_pembayaran)
+            <tr><td>Ref</td><td>: {{ $penjualan->ref_pembayaran }}</td></tr>
+        @endif
     </table>
 
     <div class="garis"></div>
@@ -57,8 +62,12 @@
     {{-- Total dan pembayaran --}}
     <table>
         <tr class="total"><td>TOTAL</td><td class="r">Rp {{ $rp($penjualan->total) }}</td></tr>
-        <tr><td>Tunai</td><td class="r">Rp {{ $rp($penjualan->uang_bayar) }}</td></tr>
-        <tr class="b"><td>Kembalian</td><td class="r">Rp {{ $rp($penjualan->kembalian) }}</td></tr>
+        @if ($qris)
+            <tr><td>QRIS</td><td class="r">Rp {{ $rp($penjualan->uang_bayar) }}</td></tr>
+        @else
+            <tr><td>Tunai</td><td class="r">Rp {{ $rp($penjualan->uang_bayar) }}</td></tr>
+            <tr class="b"><td>Kembalian</td><td class="r">Rp {{ $rp($penjualan->kembalian) }}</td></tr>
+        @endif
     </table>
 
     <div class="garis"></div>

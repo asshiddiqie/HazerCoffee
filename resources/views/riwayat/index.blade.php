@@ -15,7 +15,8 @@
     .filter .act{flex-direction:row;gap:8px;min-width:0}
     .kosong{color:var(--muted);text-align:center;padding:34px 8px}
     .btn-sm{padding:7px 14px;font-size:13px}
-    .rincian{max-width:260px;font-size:13px}
+    .badge-soft{background:var(--peach);color:var(--brown)}
+    .rincian{max-width:240px;font-size:13px}
     .pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
     .pages{display:flex;gap:6px;flex-wrap:wrap}
     .pg{min-width:34px;height:34px;padding:0 10px;display:grid;place-items:center;border-radius:8px;background:var(--peach-2);font-weight:600;color:var(--ink)}
@@ -64,7 +65,7 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
             </div>
-            <div class="stat-note">Hanya transaksi berstatus selesai</div>
+            <div class="stat-note">Tunai {{ $rupiah($omzetTunai) }} &bull; QRIS {{ $rupiah($omzetQris) }}</div>
         </div>
         <div class="card">
             <div class="stat-top">
@@ -134,6 +135,7 @@
                         <th>Waktu</th>
                         @if ($isAdmin) <th>Kasir</th> @endif
                         <th>Rincian Menu</th>
+                        <th>Metode</th>
                         <th class="text-right">Total</th>
                         <th>Status</th>
                         <th class="text-right">Aksi</th>
@@ -151,6 +153,7 @@
                         <td>{{ $t->tgl_jual->format('d/m/Y H:i') }}</td>
                         @if ($isAdmin) <td>{{ $t->kasir->nama_kasir ?? '-' }}</td> @endif
                         <td class="rincian">{{ \Illuminate\Support\Str::limit($rincian, 70) }}</td>
+                        <td><span class="badge badge-soft">{{ $t->metode_bayar === 'qris' ? 'QRIS' : 'Tunai' }}</span></td>
                         <td class="text-right"><strong>{{ $rupiah($t->total) }}</strong></td>
                         <td>
                             <span class="badge {{ $t->status === 'selesai' ? 'badge-green' : 'badge-red' }}">
@@ -163,7 +166,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $isAdmin ? 7 : 6 }}" class="kosong">
+                        <td colspan="{{ $isAdmin ? 8 : 7 }}" class="kosong">
                             {{ $adaFilter ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.' }}
                         </td>
                     </tr>

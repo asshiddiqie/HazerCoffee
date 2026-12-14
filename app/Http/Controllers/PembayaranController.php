@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class PembayaranController extends Controller
 {
-    // Halaman pembayaran: menampilkan total dan form uang pelanggan
+    // Halaman pembayaran: menampilkan total dan pilihan metode
     public function index()
     {
         $k = $this->muatKeranjang();
@@ -22,28 +22,37 @@ class PembayaranController extends Controller
         }
 
         return view('pembayaran.index', [
-            'items'  => $k['items'],
-            'total'  => $k['total'],
-            'jumlah' => $k['jumlah'],
+            'items'   => $k['items'],
+            'total'   => $k['total'],
+            'jumlah'  => $k['jumlah'],
+            'adaQris' => is_file(public_path('images/qris.png')),
         ]);
     }
 
-    // Memproses pembayaran
+    // Memproses pembayaran (tunai atau QRIS)
     public function proses(Request $request)
     {
         $data = $request->validate([
-            'uang_bayar' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'metode'         => ['required', 'in:tunai,qris'],
+            'uang_bayar'     => ['exclude_unless:metode,tunai', 'required', 'numeric', 'min:0', 'max:9999999999'],
+            'ref_pembayaran' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/'],
         ], [
-            'uang_bayar.required' => 'Nominal uang wajib diisi.',
-            'uang_bayar.numeric'  => 'Nominal uang harus berupa angka.',
-            'uang_bayar.min'      => 'Nominal uang tidak boleh kurang dari 0.',
-            'uang_bayar.max'      => 'Nominal uang melebihi batas maksimal (9.999.999.999).',
+            'metode.required'        => 'Pilih metode pembayaran.',
+            'metode.in'              => 'Metode pembayaran tidak valid.',
+            'uang_bayar.required'    => 'Nominal uang wajib diisi.',
+            'uang_bayar.numeric'     => 'Nominal uang harus berupa angka.',
+            'uang_bayar.min'         => 'Nominal uang tidak boleh kurang dari 0.',
+            'uang_bayar.max'         => 'Nominal uang melebihi batas maksimal (9.999.999.999).',
+            'ref_pembayaran.max'     => 'Nomor referensi maksimal 50 karakter.',
+            'ref_pembayaran.regex'   => 'Nomor referensi hanya boleh huruf, angka, titik, strip, dan garis bawah.',
         ]);
 
-        $uangBayar = round((float) $data['uang_bayar'], 2);
+        $metode    = $data['metode'];
+        $ref       = $metode === 'qris' ? (trim((string) ($data['ref_pembayaran'] ?? '')) ?: null) : null;
+        $uangInput = $metode === 'tunai' ? round((float) $data['uang_bayar'], 2) : null;
 
         // Semua langkah di bawah berhasil bersama-sama, atau dibatalkan bersama-sama
-        $kodeJual = DB::transaction(function () use ($uangBayar) {
+        $kodeJual = DB::transaction(function () use ($metode, $ref, $uangInput) {
             $keranjang = session('keranjang', []);
 
             if (empty($keranjang)) {
@@ -82,7 +91,11 @@ class PembayaranController extends Controller
                 $total   += $subtotal;
             }
 
-            // 2. Uang tidak boleh kurang dari total
+            $total = round($total, 2);
+
+            // 2. Tentukan uang dibayar: QRIS = sebesar total, tunai = nominal input kasir
+            $uangBayar = $metode === 'qris' ? $total : $uangInput;
+
             if ($uangBayar < $total) {
                 $kurang = $total - $uangBayar;
                 throw ValidationException::withMessages([
@@ -95,14 +108,16 @@ class PembayaranController extends Controller
 
             // 3. Simpan transaksi
             Penjualan::create([
-                'kode_jual'  => $kodeJual,
-                'id_kasir'   => session('id_kasir'),
-                'id_toko'    => session('id_toko'),
-                'tgl_jual'   => now(),
-                'total'      => $total,
-                'uang_bayar' => $uangBayar,
-                'kembalian'  => $kembalian,
-                'status'     => 'selesai',
+                'kode_jual'      => $kodeJual,
+                'id_kasir'       => session('id_kasir'),
+                'id_toko'        => session('id_toko'),
+                'tgl_jual'       => now(),
+                'total'          => $total,
+                'uang_bayar'     => $uangBayar,
+                'kembalian'      => $kembalian,
+                'metode_bayar'   => $metode,
+                'ref_pembayaran' => $ref,
+                'status'         => 'selesai',
             ]);
 
             // 4. Simpan rincian dan kurangi stok

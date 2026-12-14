@@ -11,6 +11,7 @@
     .sum{background:var(--peach-2);border-radius:14px;padding:16px;margin-top:16px}
     .sum .r{display:flex;justify-content:space-between;padding:5px 0}
     .sum .kembali{border-top:1px dashed var(--line);margin-top:8px;padding-top:12px;font-size:22px;font-weight:800;color:var(--green)}
+    .badge-soft{background:var(--peach);color:var(--brown)}
     .btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
     .btns .btn{flex:1;justify-content:center;padding:13px;white-space:nowrap}
 </style>
@@ -19,6 +20,7 @@
 @section('content')
     @php
         $rupiah = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+        $qris = $penjualan->metode_bayar === 'qris';
     @endphp
 
     <div class="done">
@@ -49,9 +51,15 @@
             </div>
 
             <div class="sum">
+                <div class="r"><span>Metode pembayaran</span><span class="badge badge-soft">{{ $qris ? 'QRIS' : 'Tunai' }}</span></div>
+                @if ($qris && $penjualan->ref_pembayaran)
+                    <div class="r"><span>Nomor referensi</span><span class="mono">{{ $penjualan->ref_pembayaran }}</span></div>
+                @endif
                 <div class="r"><span>Total</span><strong>{{ $rupiah($penjualan->total) }}</strong></div>
-                <div class="r"><span>Uang dibayar</span><strong>{{ $rupiah($penjualan->uang_bayar) }}</strong></div>
-                <div class="r kembali"><span>Kembalian</span><span>{{ $rupiah($penjualan->kembalian) }}</span></div>
+                <div class="r"><span>{{ $qris ? 'Dibayar via QRIS' : 'Uang dibayar' }}</span><strong>{{ $rupiah($penjualan->uang_bayar) }}</strong></div>
+                @unless ($qris)
+                    <div class="r kembali"><span>Kembalian</span><span>{{ $rupiah($penjualan->kembalian) }}</span></div>
+                @endunless
             </div>
 
             <div class="btns">

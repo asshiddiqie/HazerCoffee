@@ -20,6 +20,8 @@ class Penjualan extends Model
         'total',
         'uang_bayar',
         'kembalian',
+        'metode_bayar',
+        'ref_pembayaran',
         'status',
     ];
 

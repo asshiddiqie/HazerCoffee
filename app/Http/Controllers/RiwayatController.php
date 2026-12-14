@@ -56,6 +56,9 @@ class RiwayatController extends Controller
         $omzet  = (clone $base)->where('status', 'selesai')->sum('total');
         $batal  = (clone $base)->where('status', 'dibatalkan')->count();
 
+        $omzetTunai = (clone $base)->where('status', 'selesai')->where('metode_bayar', 'tunai')->sum('total');
+        $omzetQris  = (clone $base)->where('status', 'selesai')->where('metode_bayar', 'qris')->sum('total');
+
         $riwayat = (clone $base)
             ->with(['kasir', 'details.produk'])
             ->orderByDesc('tgl_jual')
@@ -73,6 +76,8 @@ class RiwayatController extends Controller
             'riwayat'     => $riwayat,
             'jumlah'      => $jumlah,
             'omzet'       => $omzet,
+            'omzetTunai'  => $omzetTunai,
+            'omzetQris'   => $omzetQris,
             'batal'       => $batal,
             'daftarKasir' => $daftarKasir,
             'errorFilter' => $v->errors()->all(),

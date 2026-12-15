@@ -24,6 +24,7 @@
     .fav .kode{font-family:Consolas,monospace;font-size:11px;color:var(--muted)}
     .fav-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
     .fav-foot strong{font-size:16px}
+    .fav-foot form{margin:0}
     .btn-sm{padding:7px 14px;font-size:13px}
     .kosong{color:var(--muted);text-align:center;padding:26px 8px}
     .item-line{font-size:13px}
@@ -85,7 +86,7 @@
     </div>
 
     <h2 class="section-title">Menu Favorit Cepat</h2>
-    <p class="section-sub">Menu yang paling sering dipesan</p>
+    <p class="section-sub">Menu yang paling sering dipesan. Klik Tambah untuk langsung memasukkan ke keranjang.</p>
     <div class="grid grid-4">
         @forelse ($favorit as $p)
             <div class="fav">
@@ -100,9 +101,12 @@
                 <span class="kode">{{ $p->kode_produk }} &bull; Stok {{ $p->stok }}</span>
                 <div class="fav-foot">
                     <strong>{{ $rupiah($p->harga_satuan) }}</strong>
-                    @if ($adaTransaksi)
-                        <a href="{{ route('transaksi.index') }}" class="btn btn-soft btn-sm"><i class="bi bi-plus-lg"></i> Tambah</a>
-                    @endif
+                    <form method="POST" action="{{ route('keranjang.tambah') }}">
+                        @csrf
+                        <input type="hidden" name="kode_produk" value="{{ $p->kode_produk }}">
+                        <input type="hidden" name="lanjut" value="transaksi">
+                        <button type="submit" class="btn btn-soft btn-sm"><i class="bi bi-plus-lg"></i> Tambah</button>
+                    </form>
                 </div>
             </div>
         @empty

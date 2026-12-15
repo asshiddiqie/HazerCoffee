@@ -51,7 +51,7 @@ class TransaksiController extends Controller
         ]);
     }
 
-    // Menambah produk ke keranjang (dari tombol + atau dari input kode produk)
+    // Menambah produk ke keranjang (dari tombol +, input kode produk, atau menu favorit di dashboard)
     public function tambah(Request $request)
     {
         $data = $request->validate([
@@ -73,13 +73,13 @@ class TransaksiController extends Controller
             ->first();
 
         if (!$produk) {
-            return back()
+            return $this->kembali($request)
                 ->withErrors(['kode_produk' => 'Kode produk "' . $kodeInput . '" tidak ditemukan.'])
                 ->withInput();
         }
 
         if ($produk->stok < 1) {
-            return back()
+            return $this->kembali($request)
                 ->withErrors(['kode_produk' => 'Menu "' . $produk->nama_produk . '" sedang habis.'])
                 ->withInput();
         }
@@ -90,7 +90,7 @@ class TransaksiController extends Controller
         $baru      = $sudahAda + $jumlah;
 
         if ($baru > $produk->stok) {
-            return back()
+            return $this->kembali($request)
                 ->withErrors([
                     'jumlah' => 'Jumlah melebihi stok. Stok "' . $produk->nama_produk . '" tersisa '
                         . $produk->stok . ', di keranjang sudah ' . $sudahAda . '.',
@@ -100,6 +100,12 @@ class TransaksiController extends Controller
 
         $keranjang[$kode] = $baru;
         session(['keranjang' => $keranjang]);
+
+        // Dari dashboard: buka halaman transaksi agar keranjang langsung terlihat
+        if ($this->dariDashboard($request)) {
+            return redirect()->route('transaksi.index')
+                ->with('success', '"' . $produk->nama_produk . '" ditambahkan ke keranjang.');
+        }
 
         return back();
     }
@@ -157,6 +163,20 @@ class TransaksiController extends Controller
         session()->forget('keranjang');
 
         return back();
+    }
+
+    // Permintaan berasal dari tombol Tambah di Menu Favorit (dashboard)?
+    private function dariDashboard(Request $request): bool
+    {
+        return $request->input('lanjut') === 'transaksi';
+    }
+
+    // Tujuan pengalihan saat gagal: halaman transaksi (dari dashboard) atau halaman sebelumnya
+    private function kembali(Request $request)
+    {
+        return $this->dariDashboard($request)
+            ? redirect()->route('transaksi.index')
+            : back();
     }
 
     // Menyusun isi keranjang dari data produk terbaru di database

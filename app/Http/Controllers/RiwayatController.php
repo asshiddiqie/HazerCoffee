@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Kasir;
 use App\Models\Penjualan;
+use App\Models\PenjualanDetail;
+use App\Models\Produk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class RiwayatController extends Controller
@@ -103,5 +106,48 @@ class RiwayatController extends Controller
         }
 
         return view('riwayat.show', ['penjualan' => $query->firstOrFail()]);
+    }
+
+    // Membatalkan transaksi (khusus Admin): status jadi dibatalkan dan stok dikembalikan
+    public function batal(string $kode)
+    {
+        $hasil = DB::transaction(function () use ($kode) {
+            // Kunci baris transaksi agar tidak bisa dibatalkan dua kali secara bersamaan
+            $p = Penjualan::where('kode_jual', $kode)
+                ->where('id_toko', session('id_toko'))
+                ->lockForUpdate()
+                ->first();
+
+            if (!$p) {
+                return 'tidak_ada';
+            }
+
+            if ($p->status !== 'selesai') {
+                return 'sudah';
+            }
+
+            // Kembalikan stok setiap produk sesuai jumlah yang terjual
+            $rincian = PenjualanDetail::where('kode_jual', $kode)->get();
+            foreach ($rincian as $d) {
+                Produk::where('kode_produk', $d->kode_produk)->increment('stok', (int) $d->quantity);
+            }
+
+            $p->status = 'dibatalkan';
+            $p->save();
+
+            return 'ok';
+        });
+
+        if ($hasil === 'tidak_ada') {
+            abort(404);
+        }
+
+        if ($hasil === 'sudah') {
+            return redirect()->route('riwayat.show', $kode)
+                ->with('error', 'Transaksi ini sudah dibatalkan sebelumnya.');
+        }
+
+        return redirect()->route('riwayat.show', $kode)
+            ->with('success', 'Transaksi ' . $kode . ' berhasil dibatalkan dan stok produk dikembalikan.');
     }
 }

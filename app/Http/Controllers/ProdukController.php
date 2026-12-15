@@ -49,7 +49,9 @@ class ProdukController extends Controller
             ->pluck('n', 'kategori');
 
         $terlaris = DB::table('penjualan_detail')
+            ->join('penjualan', 'penjualan.kode_jual', '=', 'penjualan_detail.kode_jual')
             ->join('produk', 'produk.kode_produk', '=', 'penjualan_detail.kode_produk')
+            ->where('penjualan.status', 'selesai')
             ->where('produk.id_toko', $idToko)
             ->select('produk.nama_produk', DB::raw('SUM(penjualan_detail.quantity) as terjual'))
             ->groupBy('produk.nama_produk')

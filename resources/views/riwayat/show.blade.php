@@ -13,8 +13,10 @@
     .sum{background:var(--peach-2);border-radius:14px;padding:16px;margin-top:16px}
     .sum .r{display:flex;justify-content:space-between;padding:5px 0}
     .sum .kembali{border-top:1px dashed var(--line);margin-top:8px;padding-top:12px;font-size:20px;font-weight:800}
-    .btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
-    @media(max-width:700px){.meta{grid-template-columns:1fr 1fr}}
+    .btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center}
+    .btns form{margin:0;margin-left:auto}
+    .dibatalkan .table-wrap,.dibatalkan .sum{opacity:.6}
+    @media(max-width:700px){.meta{grid-template-columns:1fr 1fr}.btns form{margin-left:0}}
 </style>
 @endpush
 
@@ -22,7 +24,9 @@
     @php
         $rupiah  = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
         $isKasir = session('role') === 'kasir';
+        $isAdmin = session('role') === 'admin';
         $qris    = $penjualan->metode_bayar === 'qris';
+        $batal   = $penjualan->status === 'dibatalkan';
     @endphp
 
     <div class="page-head">
@@ -33,11 +37,17 @@
         <a href="{{ route('riwayat.index') }}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Kembali ke Riwayat</a>
     </div>
 
-    <div class="card detail">
+    <div class="card detail {{ $batal ? 'dibatalkan' : '' }}">
+        @if ($batal)
+            <div class="alert alert-error" style="opacity:1">
+                <i class="bi bi-x-octagon"></i> Transaksi ini telah dibatalkan. Stok produk sudah dikembalikan dan transaksi tidak dihitung sebagai penjualan.
+            </div>
+        @endif
+
         <div class="head">
             <span class="kode">{{ $penjualan->kode_jual }}</span>
-            <span class="badge {{ $penjualan->status === 'selesai' ? 'badge-green' : 'badge-red' }}" style="font-size:13px;padding:6px 14px">
-                {{ $penjualan->status === 'selesai' ? 'Selesai' : 'Dibatalkan' }}
+            <span class="badge {{ $batal ? 'badge-red' : 'badge-green' }}" style="font-size:13px;padding:6px 14px">
+                {{ $batal ? 'Dibatalkan' : 'Selesai' }}
             </span>
         </div>
 
@@ -84,14 +94,24 @@
             @endunless
         </div>
 
-        @if ($isKasir)
+        @if ($isKasir || ($isAdmin && !$batal))
             <div class="btns">
-                <a href="{{ route('struk.pdf', $penjualan->kode_jual) }}" target="_blank" rel="noopener" class="btn btn-soft">
-                    <i class="bi bi-printer"></i> Cetak Struk
-                </a>
-                <a href="{{ route('struk.pdf', ['kode' => $penjualan->kode_jual, 'unduh' => 1]) }}" class="btn btn-soft">
-                    <i class="bi bi-download"></i> Unduh PDF
-                </a>
+                @if ($isKasir)
+                    <a href="{{ route('struk.pdf', $penjualan->kode_jual) }}" target="_blank" rel="noopener" class="btn btn-soft">
+                        <i class="bi bi-printer"></i> Cetak Struk
+                    </a>
+                    <a href="{{ route('struk.pdf', ['kode' => $penjualan->kode_jual, 'unduh' => 1]) }}" class="btn btn-soft">
+                        <i class="bi bi-download"></i> Unduh PDF
+                    </a>
+                @endif
+
+                @if ($isAdmin && !$batal)
+                    <form method="POST" action="{{ route('riwayat.batal', $penjualan->kode_jual) }}"
+                          onsubmit="return confirm({{ Js::from('Batalkan transaksi ' . $penjualan->kode_jual . '? Stok produk akan dikembalikan dan transaksi tidak dihitung sebagai penjualan. Tindakan ini tidak dapat dibatalkan.') }})">
+                        @csrf
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-x-octagon"></i> Batalkan Transaksi</button>
+                    </form>
+                @endif
             </div>
         @endif
     </div>

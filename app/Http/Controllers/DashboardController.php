@@ -66,10 +66,12 @@ class DashboardController extends Controller
         $totalStruk    = (clone $hariIni)->count();
         $uangDiterima  = (clone $hariIni)->sum('total');
 
-        // Menu favorit: 4 produk paling banyak terjual (yang stoknya masih ada)
+        // Menu favorit: 4 produk paling banyak terjual (transaksi dibatalkan tidak dihitung)
         $kodeTerlaris = DB::table('penjualan_detail')
-            ->select('kode_produk', DB::raw('SUM(quantity) as terjual'))
-            ->groupBy('kode_produk')
+            ->join('penjualan', 'penjualan.kode_jual', '=', 'penjualan_detail.kode_jual')
+            ->where('penjualan.status', 'selesai')
+            ->select('penjualan_detail.kode_produk', DB::raw('SUM(penjualan_detail.quantity) as terjual'))
+            ->groupBy('penjualan_detail.kode_produk')
             ->orderByDesc('terjual')
             ->limit(4)
             ->pluck('kode_produk');

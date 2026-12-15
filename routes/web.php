@@ -51,6 +51,9 @@ Route::middleware('role:admin')->prefix('admin')->group(function () {
     Route::put('/pengguna/{pengguna}', [PenggunaController::class, 'update'])->name('pengguna.update');
     Route::put('/pengguna/{pengguna}/password', [PenggunaController::class, 'password'])->name('pengguna.password');
     Route::delete('/pengguna/{pengguna}', [PenggunaController::class, 'destroy'])->name('pengguna.destroy');
+
+    // Pembatalan transaksi
+    Route::post('/riwayat/{kode}/batal', [RiwayatController::class, 'batal'])->name('riwayat.batal');
 });
 
 // Khusus Kasir

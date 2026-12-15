@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Waktu pembuatan: 03 Des 2026 pada 11.48
+-- Waktu pembuatan: 15 Des 2026 pada 04.55
 -- Versi server: 8.0.30
 -- Versi PHP: 8.5.11
 
@@ -59,6 +59,8 @@ CREATE TABLE `penjualan` (
   `total` decimal(12,2) NOT NULL DEFAULT '0.00',
   `uang_bayar` decimal(12,2) NOT NULL DEFAULT '0.00',
   `kembalian` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `metode_bayar` enum('tunai','qris') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tunai',
+  `ref_pembayaran` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status` enum('selesai','dibatalkan') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'selesai'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -66,11 +68,15 @@ CREATE TABLE `penjualan` (
 -- Dumping data untuk tabel `penjualan`
 --
 
-INSERT INTO `penjualan` (`kode_jual`, `id_kasir`, `id_toko`, `tgl_jual`, `total`, `uang_bayar`, `kembalian`, `status`) VALUES
-('HZ2611140001', 2, 1, '2026-11-14 02:56:36', 44000.00, 50000.00, 6000.00, 'selesai'),
-('HZ2611140002', 2, 1, '2026-11-14 07:27:50', 102000.00, 102000.00, 0.00, 'selesai'),
-('HZ2611180001', 2, 1, '2026-11-18 01:11:34', 40000.00, 40000.00, 0.00, 'selesai'),
-('HZ2611180002', 2, 1, '2026-11-18 01:22:54', 58000.00, 60000.00, 2000.00, 'selesai');
+INSERT INTO `penjualan` (`kode_jual`, `id_kasir`, `id_toko`, `tgl_jual`, `total`, `uang_bayar`, `kembalian`, `metode_bayar`, `ref_pembayaran`, `status`) VALUES
+('HZ2611140001', 2, 1, '2026-11-14 02:56:36', 44000.00, 50000.00, 6000.00, 'tunai', NULL, 'selesai'),
+('HZ2611140002', 2, 1, '2026-11-14 07:27:50', 102000.00, 102000.00, 0.00, 'tunai', NULL, 'selesai'),
+('HZ2611180001', 2, 1, '2026-11-18 01:11:34', 40000.00, 40000.00, 0.00, 'tunai', NULL, 'selesai'),
+('HZ2611180002', 2, 1, '2026-11-18 01:22:54', 58000.00, 60000.00, 2000.00, 'tunai', NULL, 'selesai'),
+('HZ2612140001', 2, 1, '2026-12-14 15:29:36', 22000.00, 22000.00, 0.00, 'qris', NULL, 'selesai'),
+('HZ2612140002', 2, 1, '2026-12-14 15:30:29', 18000.00, 18000.00, 0.00, 'qris', 'ABC-123', 'selesai'),
+('HZ2612140003', 2, 1, '2026-12-14 15:33:25', 22000.00, 22000.00, 0.00, 'tunai', NULL, 'selesai'),
+('HZ2612140004', 2, 1, '2026-12-14 15:33:35', 22000.00, 30000.00, 8000.00, 'tunai', NULL, 'selesai');
 
 -- --------------------------------------------------------
 
@@ -100,7 +106,11 @@ INSERT INTO `penjualan_detail` (`id_detail`, `kode_jual`, `kode_produk`, `quanti
 (6, 'HZ2611180001', 'KP002', 1, 18000.00, 18000.00),
 (7, 'HZ2611180001', 'KP003', 1, 22000.00, 22000.00),
 (8, 'HZ2611180002', 'KP002', 2, 18000.00, 36000.00),
-(9, 'HZ2611180002', 'KP004', 1, 22000.00, 22000.00);
+(9, 'HZ2611180002', 'KP004', 1, 22000.00, 22000.00),
+(10, 'HZ2612140001', 'KP004', 1, 22000.00, 22000.00),
+(11, 'HZ2612140002', 'KP002', 1, 18000.00, 18000.00),
+(12, 'HZ2612140003', 'KP004', 1, 22000.00, 22000.00),
+(13, 'HZ2612140004', 'KP004', 1, 22000.00, 22000.00);
 
 -- --------------------------------------------------------
 
@@ -124,13 +134,14 @@ CREATE TABLE `produk` (
 --
 
 INSERT INTO `produk` (`kode_produk`, `id_toko`, `nama_produk`, `kategori`, `satuan`, `harga_satuan`, `stok`, `foto`) VALUES
-('KP001', 1, 'Espresso', 'Espresso Bar', 'cup', 16000.00, 30, NULL),
-('KP002', 1, 'Americano', 'Espresso Bar', 'cup', 18000.00, 46, NULL),
-('KP003', 1, 'Cafe Latte', 'Espresso Bar', 'cup', 22000.00, 45, NULL),
-('KP004', 1, 'Cappuccino', 'Espresso Bar', 'cup', 22000.00, 48, NULL),
-('KP005', 1, 'Kopi Susu Aren', 'Espresso Bar', 'cup', 20000.00, 50, NULL),
-('KP006', 1, 'Matcha Latte', 'Non-Coffee', 'cup', 24000.00, 40, NULL),
-('KP007', 1, 'Croissant', 'Pastry & Bakery', 'pcs', 18000.00, 29, NULL);
+('KP001', 1, 'Espresso', 'Espresso Bar', 'cup', 16000.00, 30, 'uploads/produk/KP001.jpg'),
+('KP002', 1, 'Americano', 'Espresso Bar', 'cup', 18000.00, 45, 'uploads/produk/KP002.jpg'),
+('KP003', 1, 'Cafe Latte', 'Espresso Bar', 'cup', 22000.00, 45, 'uploads/produk/KP003.jpg'),
+('KP004', 1, 'Cappuccino', 'Espresso Bar', 'cup', 22000.00, 45, 'uploads/produk/KP004.jpg'),
+('KP005', 1, 'Kopi Susu Aren', 'Espresso Bar', 'cup', 20000.00, 50, 'uploads/produk/KP005.jpg'),
+('KP006', 1, 'Matcha Latte', 'Non-Coffee', 'cup', 24000.00, 40, 'uploads/produk/KP006.jpg'),
+('KP007', 1, 'Croissant', 'Pastry & Bakery', 'pcs', 18000.00, 29, 'uploads/produk/KP007.jpg'),
+('KP008', 1, 'Croffle', 'Pastry & Bakery', 'cup', 25000.00, 40, 'uploads/produk/PVljehKSchEaloCDvVbQbBBR.jpg');
 
 -- --------------------------------------------------------
 
@@ -207,7 +218,7 @@ ALTER TABLE `kasir`
 -- AUTO_INCREMENT untuk tabel `penjualan_detail`
 --
 ALTER TABLE `penjualan_detail`
-  MODIFY `id_detail` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_detail` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT untuk tabel `toko`

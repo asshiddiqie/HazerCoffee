@@ -49,12 +49,12 @@ class PenggunaController extends Controller
         return view('pengguna.create');
     }
 
+    // Admin hanya dapat menambahkan akun Kasir
     public function store(Request $request)
     {
         $data = $request->validate([
             'nama_kasir' => ['required', 'string', 'max:100'],
             'username'   => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:kasir,username'],
-            'role'       => ['required', 'in:admin,kasir'],
             'password'   => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
         ], $this->pesan());
 
@@ -63,52 +63,41 @@ class PenggunaController extends Controller
             'username'   => $data['username'],
             'password'   => Hash::make($data['password']),
             'nama_kasir' => $data['nama_kasir'],
-            'role'       => $data['role'],
+            'role'       => 'kasir',
         ]);
 
         return redirect()->route('pengguna.index')
-            ->with('success', 'Pengguna "' . $data['nama_kasir'] . '" berhasil ditambahkan.');
+            ->with('success', 'Kasir "' . $data['nama_kasir'] . '" berhasil ditambahkan.');
     }
 
     public function edit(Kasir $pengguna)
     {
-        $this->pastikanMilikToko($pengguna);
+        $this->bolehKelola($pengguna);
 
         return view('pengguna.edit', [
-            'pengguna'   => $pengguna,
+            'pengguna'    => $pengguna,
             'diriSendiri' => $pengguna->id_kasir == session('id_kasir'),
         ]);
     }
 
+    // Role tidak dapat diubah dari halaman ini
     public function update(Request $request, Kasir $pengguna)
     {
-        $this->pastikanMilikToko($pengguna);
+        $this->bolehKelola($pengguna);
 
-        $diriSendiri = $pengguna->id_kasir == session('id_kasir');
-
-        $aturan = [
+        $data = $request->validate([
             'nama_kasir' => ['required', 'string', 'max:100'],
             'username'   => [
                 'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/',
                 Rule::unique('kasir', 'username')->ignore($pengguna->id_kasir, 'id_kasir'),
             ],
-        ];
-
-        // Role akun sendiri tidak boleh diubah
-        if (!$diriSendiri) {
-            $aturan['role'] = ['required', 'in:admin,kasir'];
-        }
-
-        $data = $request->validate($aturan, $this->pesan());
+        ], $this->pesan());
 
         $pengguna->nama_kasir = $data['nama_kasir'];
         $pengguna->username   = $data['username'];
-        if (!$diriSendiri) {
-            $pengguna->role = $data['role'];
-        }
         $pengguna->save();
 
-        if ($diriSendiri) {
+        if ($pengguna->id_kasir == session('id_kasir')) {
             session(['nama_kasir' => $pengguna->nama_kasir, 'username' => $pengguna->username]);
         }
 
@@ -118,7 +107,7 @@ class PenggunaController extends Controller
 
     public function password(Request $request, Kasir $pengguna)
     {
-        $this->pastikanMilikToko($pengguna);
+        $this->bolehKelola($pengguna);
 
         $data = $request->validate([
             'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
@@ -133,7 +122,7 @@ class PenggunaController extends Controller
 
     public function destroy(Kasir $pengguna)
     {
-        $this->pastikanMilikToko($pengguna);
+        $this->bolehKelola($pengguna);
 
         if ($pengguna->id_kasir == session('id_kasir')) {
             return back()->withErrors(['hapus' => 'Anda tidak dapat menghapus akun yang sedang digunakan.']);
@@ -156,13 +145,18 @@ class PenggunaController extends Controller
         }
 
         return redirect()->route('pengguna.index')
-            ->with('success', 'Pengguna "' . $nama . '" berhasil dihapus.');
+            ->with('success', 'Kasir "' . $nama . '" berhasil dihapus.');
     }
 
-    // Admin hanya boleh mengelola pengguna di tokonya sendiri
-    private function pastikanMilikToko(Kasir $pengguna): void
+    // Hanya akun di toko sendiri; akun admin lain tidak dapat dikelola (kecuali akun sendiri)
+    private function bolehKelola(Kasir $pengguna): void
     {
         abort_if($pengguna->id_toko != session('id_toko'), 404);
+        abort_if(
+            $pengguna->role === 'admin' && $pengguna->id_kasir != session('id_kasir'),
+            403,
+            'Akun admin lain tidak dapat dikelola dari halaman ini.'
+        );
     }
 
     private function pesan(): array
@@ -175,9 +169,6 @@ class PenggunaController extends Controller
             'username.max'      => 'Username maksimal 50 karakter.',
             'username.regex'    => 'Username hanya boleh berisi huruf, angka, titik (.), strip (-), dan garis bawah (_), tanpa spasi.',
             'username.unique'   => 'Username sudah digunakan.',
-
-            'role.required' => 'Role wajib dipilih.',
-            'role.in'       => 'Role tidak valid.',
 
             'password.required'  => 'Password wajib diisi.',
             'password.min'       => 'Password minimal 8 karakter.',

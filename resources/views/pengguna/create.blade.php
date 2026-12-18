@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Tambah Pengguna')
+@section('title', 'Tambah Kasir')
 
 @push('styles')
 <style>
@@ -8,6 +8,7 @@
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
     .form-grid .full{grid-column:1/-1}
     .is-invalid{border-color:var(--red) !important;background:#fff6f6}
+    .locked{background:#f3ebe6;color:var(--muted);cursor:not-allowed}
     .hint{color:var(--muted);font-size:12px;margin-top:4px}
     .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
     @media(max-width:700px){.form-grid{grid-template-columns:1fr}}
@@ -17,9 +18,9 @@
 @section('content')
     <div class="page-head">
         <div>
-            <p class="eyebrow">Administrasi &bull; Pengguna baru</p>
-            <h1>Tambah Pengguna</h1>
-            <p class="sub">Buat akun baru untuk admin atau kasir. Password disimpan dalam bentuk terenkripsi.</p>
+            <p class="eyebrow">Administrasi &bull; Kasir baru</p>
+            <h1>Tambah Kasir</h1>
+            <p class="sub">Buat akun kasir baru. Password disimpan dalam bentuk terenkripsi.</p>
         </div>
     </div>
 
@@ -47,12 +48,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="role">Role</label>
-                    <select id="role" name="role" class="form-control @error('role') is-invalid @enderror">
-                        <option value="kasir" {{ old('role', 'kasir') === 'kasir' ? 'selected' : '' }}>Kasir</option>
-                        <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                    </select>
-                    @error('role') <div class="field-error">{{ $message }}</div> @enderror
+                    <label>Role</label>
+                    <input type="text" class="form-control locked" value="Kasir" disabled>
+                    <div class="hint">Akun baru otomatis berperan sebagai Kasir.</div>
                 </div>
 
                 <div class="form-group">
@@ -72,7 +70,7 @@
 
             <div class="actions">
                 <a href="{{ route('pengguna.index') }}" class="btn btn-soft">Batal</a>
-                <button type="submit" class="btn btn-dark"><i class="bi bi-check-circle"></i> Simpan Pengguna</button>
+                <button type="submit" class="btn btn-dark"><i class="bi bi-check-circle"></i> Simpan Kasir</button>
             </div>
         </form>
     </div>

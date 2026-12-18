@@ -49,19 +49,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="role">Role</label>
-                    @if ($diriSendiri)
-                        <select id="role" class="form-control locked" disabled>
-                            <option>{{ $pengguna->role === 'admin' ? 'Admin' : 'Kasir' }}</option>
-                        </select>
-                        <div class="hint">Role akun Anda sendiri tidak dapat diubah.</div>
-                    @else
-                        <select id="role" name="role" class="form-control @error('role') is-invalid @enderror">
-                            <option value="kasir" {{ old('role', $pengguna->role) === 'kasir' ? 'selected' : '' }}>Kasir</option>
-                            <option value="admin" {{ old('role', $pengguna->role) === 'admin' ? 'selected' : '' }}>Admin</option>
-                        </select>
-                        @error('role') <div class="field-error">{{ $message }}</div> @enderror
-                    @endif
+                    <label>Role</label>
+                    <input type="text" class="form-control locked" value="{{ $pengguna->role === 'admin' ? 'Admin' : 'Kasir' }}" disabled>
+                    <div class="hint">Role tidak dapat diubah.</div>
                 </div>
             </div>
 

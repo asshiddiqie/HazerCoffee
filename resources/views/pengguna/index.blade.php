@@ -40,9 +40,9 @@
         <div>
             <p class="eyebrow">Administrasi</p>
             <h1>Kelola Pengguna</h1>
-            <p class="sub">Atur akun admin dan kasir yang dapat masuk ke aplikasi HazerCoffee.</p>
+            <p class="sub">Atur akun kasir yang dapat masuk ke aplikasi HazerCoffee.</p>
         </div>
-        <a href="{{ route('pengguna.create') }}" class="btn btn-dark"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+        <a href="{{ route('pengguna.create') }}" class="btn btn-dark"><i class="bi bi-person-plus"></i> Tambah Kasir</a>
     </div>
 
     @error('hapus')
@@ -110,9 +110,11 @@
                 @forelse ($pengguna as $p)
                     @php
                         $diriSendiri = $p->id_kasir == session('id_kasir');
-                        $bisaHapus   = !$diriSendiri && $p->penjualan_count == 0;
-                        $alasan      = $diriSendiri ? 'Akun yang sedang Anda gunakan tidak dapat dihapus'
-                                                    : 'Sudah memiliki transaksi, tidak dapat dihapus';
+                        $bisaKelola  = $p->role !== 'admin' || $diriSendiri;
+                        $bisaHapus   = $bisaKelola && !$diriSendiri && $p->penjualan_count == 0;
+                        $alasan      = !$bisaKelola ? 'Akun admin lain tidak dapat dikelola'
+                                      : ($diriSendiri ? 'Akun yang sedang Anda gunakan tidak dapat dihapus'
+                                                      : 'Sudah memiliki transaksi, tidak dapat dihapus');
                     @endphp
                     <tr>
                         <td>
@@ -130,7 +132,12 @@
                         <td class="text-right">{{ $p->penjualan_count }}</td>
                         <td>
                             <div class="aksi">
-                                <a href="{{ route('pengguna.edit', $p->id_kasir) }}" class="btn btn-soft btn-sm"><i class="bi bi-pencil-square"></i> Ubah</a>
+                                @if ($bisaKelola)
+                                    <a href="{{ route('pengguna.edit', $p->id_kasir) }}" class="btn btn-soft btn-sm"><i class="bi bi-pencil-square"></i> Ubah</a>
+                                @else
+                                    <span class="btn btn-soft btn-sm btn-disabled" title="{{ $alasan }}"><i class="bi bi-pencil-square"></i> Ubah</span>
+                                @endif
+
                                 @if ($bisaHapus)
                                     <form method="POST" action="{{ route('pengguna.destroy', $p->id_kasir) }}"
                                           onsubmit="return confirm({{ Js::from('Hapus pengguna "' . $p->nama_kasir . '"? Tindakan ini tidak dapat dibatalkan.') }})">

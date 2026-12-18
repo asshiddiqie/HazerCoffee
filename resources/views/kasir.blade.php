@@ -86,7 +86,7 @@
     </div>
 
     <h2 class="section-title">Menu Favorit Cepat</h2>
-    <p class="section-sub">Menu yang paling sering dipesan. Klik Tambah untuk langsung memasukkan ke keranjang.</p>
+    <p class="section-sub">Menu yang paling sering dipesan</p>
     <div class="grid grid-4">
         @forelse ($favorit as $p)
             <div class="fav">

@@ -48,6 +48,7 @@
     .qty button{width:30px;height:30px;border:0;border-radius:8px;background:var(--peach);cursor:pointer;font-size:15px;display:grid;place-items:center}
     .qty button:disabled{opacity:.4;cursor:not-allowed}
     .qty span{min-width:26px;text-align:center;font-weight:700}
+    .qty button.del{background:var(--red-bg);color:var(--red)}
     .total-box{background:var(--peach);border-radius:14px;padding:14px;margin:14px 0}
     .total-box .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
     .total-box .grand{font-size:26px;font-weight:800;color:var(--ink);margin-top:4px;text-align:right}
@@ -226,12 +227,20 @@
                     <div class="cprice">@ {{ $rupiah($pr->harga_satuan) }} &bull; {{ $pr->kode_produk }}</div>
                     <div class="crow">
                         <div class="qty">
-                            <form method="POST" action="{{ route('keranjang.ubah', $pr->kode_produk) }}">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="jumlah" value="{{ $q - 1 }}">
-                                <button type="submit" {{ $q <= 1 ? 'disabled' : '' }} title="Kurangi"><i class="bi bi-dash"></i></button>
-                            </form>
+                            @if ($q <= 1)
+                                <form method="POST" action="{{ route('keranjang.hapus', $pr->kode_produk) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="del" title="Hapus dari keranjang"><i class="bi bi-trash"></i></button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('keranjang.ubah', $pr->kode_produk) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="jumlah" value="{{ $q - 1 }}">
+                                    <button type="submit" title="Kurangi"><i class="bi bi-dash"></i></button>
+                                </form>
+                            @endif
                             <span>{{ $q }}</span>
                             <form method="POST" action="{{ route('keranjang.ubah', $pr->kode_produk) }}">
                                 @csrf

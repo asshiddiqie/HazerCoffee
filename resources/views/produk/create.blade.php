@@ -95,7 +95,7 @@
                     <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
                            class="form-control @error('foto') is-invalid @enderror">
                     @error('foto') <div class="field-error">{{ $message }}</div> @enderror
-                    <div class="hint">JPG, PNG, atau WEBP, maksimal 2 MB. Pilih ulang foto jika terjadi kesalahan pada form.</div>
+                    <div class="hint">JPG, PNG, atau WEBP, maksimal 2 MB.</div>
                     <img id="preview" class="preview" alt="Pratinjau foto">
                 </div>
             </div>

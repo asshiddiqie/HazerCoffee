@@ -19,7 +19,7 @@
             <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">
                 <i class="bi bi-list"></i>
             </button>
-            <span class="pill"><span class="dot"></span> TOKO BUKA</span>
+            <span class="pill"><i class="bi bi-shop"></i> {{ optional(\App\Models\Toko::find(session('id_toko')))->nama_toko ?? 'HazerCoffee' }}</span>
             <span class="pill-plain hide-sm"><i class="bi bi-clock"></i> <span id="jam">--</span></span>
             <div class="spacer"></div>
             <span class="role-badge hide-sm">{{ session('role') }}</span>

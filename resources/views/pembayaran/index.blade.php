@@ -58,7 +58,7 @@
         <div>
             <p class="eyebrow">Kasir POS &bull; Proses pembayaran</p>
             <h1>Pembayaran</h1>
-            <p class="sub">Pilih metode pembayaran. Untuk tunai, kembalian dihitung otomatis. Untuk QRIS, konfirmasi setelah dana masuk.</p>
+            <p class="sub">Pilih metode pembayaran dan selesaikan transaksi.</p>
         </div>
         <a href="{{ route('transaksi.index') }}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Kembali ke Keranjang</a>
     </div>
@@ -125,7 +125,7 @@
                                 @else
                                     <div class="qris-missing">
                                         <i class="bi bi-qr-code" style="font-size:40px"></i><br>
-                                        Gambar QRIS belum dipasang.<br>Simpan file di <strong>public/images/qris.png</strong>.
+                                        Kode QRIS belum tersedia.<br>Gunakan pembayaran tunai.
                                     </div>
                                 @endif
                             </div>

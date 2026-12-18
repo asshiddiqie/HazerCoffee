@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="sim">
-                    <div class="judul">Simulasi stok akhir</div>
+                    <div class="judul">Stok akhir</div>
                     <div class="baris">
                         <span>{{ $produk->stok }}</span>
                         <i class="bi bi-arrow-right"></i>
